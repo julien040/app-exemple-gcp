@@ -1,0 +1,44 @@
+substitutions:
+  _REGION: europe-west1
+  _REPO: cloudinfra-2627        # Artifact Registry repository
+  _SERVICE: cloudinfra-2627-app     # Cloud Run service
+  _IMAGE: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}
+options:
+  dynamicSubstitutions: true
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  # 1. Automated tests
+  - id: test
+    name: node:24-slim
+    entrypoint: bash
+    args: ['-c', 'npm ci && npm test']
+
+  # 2. Build the image
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: ['build', '-t', '${_IMAGE}:$SHORT_SHA', '-t', '${_IMAGE}:latest', '.']
+
+  # 3. Push to Artifact Registry.
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '--all-tags', '${_IMAGE}']
+
+  # 4. Deploy with Cloud Run
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}:$SHORT_SHA
+      - --region=${_REGION}
+      - --allow-unauthenticated
+      - --set-env-vars=APP_VERSION=$SHORT_SHA
+      - --min-instances=0
+      - --max-instances=2
+
+images:
+  - ${_IMAGE}:$SHORT_SHA
+  - ${_IMAGE}:latest
