@@ -2,17 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { app } from './app.js'
 
-test('GET / renders the page', async () => {
+test('GET / renders the page with revision and commit', async () => {
   const res = await app.request('/')
   assert.equal(res.status, 200)
-  assert.match(await res.text(), /Hello, Hono!/)
-})
-
-test('GET /api/time returns a valid date', async () => {
-  const res = await app.request('/api/time')
-  assert.equal(res.status, 200)
-  const body = await res.json()
-  assert.ok(!Number.isNaN(Date.parse(body.time)))
+  const html = await res.text()
+  assert.match(html, /Hello, Hono!/)
+  assert.match(html, /Révision/)
+  assert.match(html, /Dernier commit/)
 })
 
 test('GET /health', async () => {

@@ -29,3 +29,4 @@ lerna-debug.log*
 
 # build
 dist/
+commit.txt

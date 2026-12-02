@@ -14,17 +14,23 @@ steps:
     entrypoint: bash
     args: ['-c', 'npm ci && npm test']
 
-  # 2. Build the image
+  # 2. Save last commit info (sha, author, date, subject) for the page; skipped if .git is missing.
+  - id: commit-info
+    name: gcr.io/cloud-builders/git
+    entrypoint: bash
+    args: ['-c', "git log -1 --format='%h%n%an%n%cI%n%s' > commit.txt || rm -f commit.txt"]
+
+  # 3. Build the image
   - id: build
     name: gcr.io/cloud-builders/docker
     args: ['build', '-t', '${_IMAGE}:$SHORT_SHA', '-t', '${_IMAGE}:latest', '.']
 
-  # 3. Push to Artifact Registry.
+  # 4. Push to Artifact Registry.
   - id: push
     name: gcr.io/cloud-builders/docker
     args: ['push', '--all-tags', '${_IMAGE}']
 
-  # 4. Deploy with Cloud Run
+  # 5. Deploy with Cloud Run
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud

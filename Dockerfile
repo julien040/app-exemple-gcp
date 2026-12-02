@@ -1,6 +1,7 @@
 FROM node:24-slim
 WORKDIR /app
-COPY package.json package-lock.json ./
+# commit.txt* : optional, written by Cloud Build
+COPY package.json package-lock.json commit.txt* ./
 RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
