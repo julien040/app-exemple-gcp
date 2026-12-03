@@ -47,4 +47,4 @@ app.get('/', (c) => {
   )
 })
 
-app.get('/health', (c) => c.text('ok'))
+app.get('/health', (c) => c.text('ok')
